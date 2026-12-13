@@ -66,19 +66,6 @@ h2{font-size:clamp(26px,5vw,36px);margin-bottom:10px}
 .card h3{font-size:20px;margin-bottom:6px}
 .card p{color:var(--muted);font-size:16px}
 
-/* prices */
-.prices{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));align-items:stretch}
-.plan{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r-lg);padding:28px 24px;display:flex;flex-direction:column}
-.plan.best{background:var(--card);border:2px solid var(--accent)}
-.plan .tag{align-self:flex-start;background:var(--accent);color:var(--accent-ink);font-size:14px;font-weight:600;padding:2px 12px;border-radius:999px;margin-bottom:10px}
-.plan h3{font-size:22px}
-.price{font-family:"Readex Pro",sans-serif;font-size:40px;font-weight:700;color:var(--accent);margin:8px 0 14px}
-.price small{font-size:16px;color:var(--muted);font-weight:500}
-.plan ul{list-style:none;color:var(--muted);font-size:16px;margin-bottom:22px;flex:1}
-.plan li{padding:5px 0}
-.plan li::before{content:"✓";color:var(--accent);margin-left:8px;font-weight:700}
-.plan .btn{justify-content:center;font-size:16px;padding:12px 20px}
-
 /* reviews & add comment */
 .reviews{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));margin-bottom:36px}
 .review{background:var(--bg2);border-right:4px solid var(--accent);border-radius:var(--r-md);padding:22px}
@@ -155,7 +142,6 @@ footer{padding:26px 20px;text-align:center;color:var(--muted);font-size:15px;bac
     <p>بعمل مواقع سريعة وشكلها شيك لأي محل أو مشروع. تحط لينك الموقع في صفحتك على انستجرام وتيك توك وفيسبوك، والعميل يطلب منك على واتساب مباشرة.</p>
     <div class="actions">
       <a class="btn" href="https://wa.me/201044748578?text=عايز%20موقع%20لمحلي">اطلب موقعك على واتساب</a>
-      <a class="btn alt" href="#prices">شوف الأسعار</a>
     </div>
     <div class="facts">
       <span><b>يومين</b> للتسليم</span>
@@ -188,11 +174,11 @@ footer{padding:26px 20px;text-align:center;color:var(--muted);font-size:15px;bac
       </article>
       <article class="card">
         <img src="https://i.postimg.cc/q7JGCD3w/1000286468.jpg?w=700" alt="موقع مطعم" loading="lazy">
-        <div><h3> مطعم الشيف : Al-Karim</h3><p>منيو أونلاين بصور الأكل، وزرار لحجز ترابيزة أو طلب دليفري في ثانية.</p></div>
+        <div><h3>مطعم الشيف : Al-Karim</h3><p>منيو أونلاين بصور الأكل، وزرار لحجز ترابيزة أو طلب دليفري في ثانية.</p></div>
       </article>
       <article class="card">
         <img src="https://i.postimg.cc/RF81yMbN/1000286463.jpg?w=700" alt="موقع صالون" loading="lazy">
-        <div><h3>موقع صالون:صالون ساره</h3><p>صفحة تعريفية بصور شغل الصالون، وحجز مواعيد على واتساب من غير مكالمات.</p></div>
+        <div><h3>موقع صالون: صالون ساره</h3><p>صفحة تعريفية بصور شغل الصالون، وحجز مواعيد على واتساب من غير مكالمات.</p></div>
       </article>
     </div>
   </div>
@@ -312,6 +298,7 @@ footer{padding:26px 20px;text-align:center;color:var(--muted);font-size:15px;bac
   const closeLoginBtn = document.getElementById("closeLoginBtn");
   const loginForm = document.getElementById("loginForm");
   const loginFeedback = document.getElementById("loginFeedback");
+
   function getSavedComments(){
     try {
       return JSON.parse(localStorage.getItem(STORAGE_COMMENTS)) || [];
@@ -359,7 +346,9 @@ footer{padding:26px 20px;text-align:center;color:var(--muted);font-size:15px;bac
     const comments = getSavedComments();
     const today = new Date().toLocaleDateString("ar-EG");
     comments.push({ name, rating, text, date: today });
-    localStorage.setItem(STORAGE_COMMENTS, JSON.stringify(comments));
+    try{
+      localStorage.setItem(STORAGE_COMMENTS, JSON.stringify(comments));
+    }catch(err){}
 
     renderCustomComments();
     commentForm.reset();
@@ -385,8 +374,8 @@ footer{padding:26px 20px;text-align:center;color:var(--muted);font-size:15px;bac
 
   function renderAuthUI(){
     const user = getSavedUser();
+    authArea.innerHTML = "";
     if(user && user.name){
-      authArea.innerHTML = "";
       const badge = document.createElement("div");
       badge.className = "user-badge";
 
@@ -398,7 +387,7 @@ footer{padding:26px 20px;text-align:center;color:var(--muted);font-size:15px;bac
       logoutBtn.className = "logout-link";
       logoutBtn.textContent = "خروج";
       logoutBtn.addEventListener("click", () => {
-        localStorage.removeItem(STORAGE_USER);
+        try{ localStorage.removeItem(STORAGE_USER); }catch(err){}
         renderAuthUI();
       });
 
@@ -406,7 +395,6 @@ footer{padding:26px 20px;text-align:center;color:var(--muted);font-size:15px;bac
       badge.appendChild(logoutBtn);
       authArea.appendChild(badge);
     } else {
-      authArea.innerHTML = "";
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "login-btn";
@@ -432,32 +420,38 @@ footer{padding:26px 20px;text-align:center;color:var(--muted);font-size:15px;bac
 
   closeLoginBtn.addEventListener("click", closeModal);
 
- loginModal.addEventListener("click", function(e){
-  if(e.target === loginModal) closeModal();
-});
+  loginModal.addEventListener("click", function(e){
+    if(e.target === loginModal) closeModal();
+  });
 
-loginForm.addEventListener("submit", function(e){
-  e.preventDefault();
-  const name = document.getElementById("loginName").value.trim();
-  const email = document.getElementById("loginEmail").value.trim();
-  const pass = document.getElementById("loginPass").value.trim();
-  if(!name || !email || !pass){
-    loginFeedback.textContent = "اكتب كل البيانات الأول";
-    loginFeedback.style.color = "red";
-    return;
-  }
-  localStorage.setItem(STORAGE_USER, JSON.stringify({name:name, email:email, pass:pass}));
-  loginFeedback.textContent = "اهلا بيك يا " + name + " ✅ تم الدخول";
-  loginFeedback.style.color = "#00e676";
-  setTimeout(function(){
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape" && loginModal.classList.contains("open")) closeModal();
+  });
+
+  loginForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    const name = document.getElementById("loginName").value.trim();
+    const contact = document.getElementById("loginEmail").value.trim();
+    const pass = document.getElementById("loginPass").value;
+
+    if(!name || !contact || pass.length < 6){
+      loginFeedback.style.color = "#ff7b7b";
+      loginFeedback.textContent = "اكتب بياناتك كاملة، وكلمة المرور 6 حروف على الأقل.";
+      return;
+    }
+
+    try{
+      localStorage.setItem(STORAGE_USER, JSON.stringify({ name, contact }));
+    }catch(err){}
+
+    loginForm.reset();
     closeModal();
     renderAuthUI();
-  }, 800);
-});
+  });
 
-renderCustomComments();
-renderAuthUI();
-  })();
+  renderAuthUI();
+  renderCustomComments();
+})();
 </script>
 </body>
-</html>
+  </html>
